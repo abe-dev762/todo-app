@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Todo App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+    <style>
+        .task-title.completed { text-decoration: line-through; opacity: .7; }
+        .container-narrow { max-width: 720px; }
+    </style>
+</head>
+<body class="bg-light">
+<main class="container container-narrow py-5">
+
+    <!-- Header -->
+    <header class="text-center mb-4">
+        <h1 class="display-6 fw-semibold mb-1">Todo Application</h1>
+        <p class="text-muted mb-0">
+            <span th:text="${#lists.size(tasks)}">0</span>
+            <span th:text="${#lists.size(tasks) == 1 ? 'task' : 'tasks'}">tasks</span>
+        </p>
+    </header>
+
+    <!-- Add Task Card -->
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form class="row g-2" th:action="@{/}" method="post">
+                <div class="col-12 col-md-9">
+                    <label for="title" class="visually-hidden">Add new task</label>
+                    <input id="title" name="title" type="text" class="form-control form-control-lg" placeholder="What needs to be done?" required minlength="2" maxlength="200" />
+                </div>
+                <div class="col-12 col-md-3 d-grid">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <span class="me-1" aria-hidden="true">＋</span> Add
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Tasks List Card -->
+    <section class="card shadow-sm">
+        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center">
+            <strong>My Tasks</strong>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th style="width: 3rem;" class="text-center">#</th>
+                    <th>Title</th>
+                    <th style="width: 8rem;">Status</th>
+                    <th style="width: 10rem;" class="text-end">Actions</th>
+                </tr>
+                </thead>
+
+                <!-- Non-empty state -->
+                <tbody th:if="${tasks != null and !tasks.isEmpty()}">
+                <tr th:each="task,iter : ${tasks}">
+                    <td class="text-center" th:text="${iter.index + 1}">1</td>
+
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <input class="form-check-input me-1" type="checkbox" th:checked="${task.completed}" aria-hidden="true" disabled />
+                            <span class="task-title" th:classappend="${task.completed} ? ' completed'" th:text="${task.title}">Sample</span>
+                        </div>
+                    </td>
+
+                    <td>
+                <span class="badge" th:classappend="${task.completed} ? ' bg-success-subtle text-success' : ' bg-warning-subtle text-warning'"
+                      th:text="${task.completed} ? 'Completed' : 'Active'">Active</span>
+                    </td>
+
+                    <td class="text-end">
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Task actions">
+                            <!-- Toggle button -->
+                            <a th:href="@{/{id}/toggle(id=${task.id})}" class="btn btn-outline-secondary" th:title="${task.completed} ? 'Mark as active' : 'Mark as completed'">
+                                <span th:if="${task.completed}" aria-hidden="true">↺</span>
+                                <span th:unless="${task.completed}" aria-hidden="true">✔</span>
+                                <span class="visually-hidden">Toggle</span>
+                            </a>
+                            <!-- Delete remains a safe GET endpoint in your controller; if you later change to POST/DELETE update this form accordingly -->
+                            <a th:href="@{/{id}/delete(id=${task.id})}" class="btn btn-outline-danger ms-1" title="Delete task">🗑</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+
+                <!-- Task empty state -->
+                <tbody th:unless="${tasks != null and !tasks.isEmpty()}">
+                <tr>
+                    <td colspan="4" class="text-center py-5 text-muted">
+                        <div class="mb-2">No tasks yet</div>
+                        <small>Use the box above to add your first task.</small>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!--Footer-->
+    <p class="text-center text-muted small mt-3 mb-0">Press <kbd>Enter</kbd> to quickly add a task. Use the buttons to toggle or delete tasks.</p>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+</body>
+</html>

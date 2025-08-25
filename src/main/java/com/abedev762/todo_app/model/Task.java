@@ -1,4 +1,4 @@
-package com.abedev762.todo_app.models;
+package com.abedev762.todo_app.model;
 
 
 import jakarta.persistence.Entity;
